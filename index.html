@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<title>MITTIVERSE</title>
+<meta name="claude:search" content="A playable 3D Indian farming world that is also a website. Scroll through a living village, then walk, drive a tractor, grow crops, meet sample farmers in six states, send a help caravan with game credits, play learning games and browse a seed catalogue. Bright, stylised countryside with day, night and seasons. Also known as a farm simulator, village game or farmer community game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Har khet ki kahani. Har dil ki zimmedari. Ek jeeta-jaagta 3D gaon.">
+<meta name="theme-color" content="#0d3b2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home loading">
+<canvas id="world" aria-label="MITTIVERSE 3D world"></canvas>
+<div id="poster" aria-hidden="true"></div>
+<div id="tags"></div>
+
+<header id="top">
+  <a class="logo" href="#home" data-act="home">MITTIVERSE</a>
+  <div class="langs" role="group" aria-label="Language"><button data-act="lang" data-v="0">Hinglish</button><button data-act="lang" data-v="1">हिन्दी</button><button data-act="lang" data-v="2">English</button></div>
+  <div id="purse"></div>
+</header>
+
+<main id="site"></main>
+<div id="hud" hidden></div>
+<div id="joy" hidden><i></i></div>
+<div id="near" hidden></div>
+<div id="film" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<aside id="panel" hidden tabindex="-1"></aside>
+<div id="load"><b>MITTIVERSE</b><span>Khet taiyaar ho raha hai</span></div>
+<noscript><p style="padding:24px">MITTIVERSE needs JavaScript to run.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
