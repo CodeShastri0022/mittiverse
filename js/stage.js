@@ -34,7 +34,7 @@ export function createStage(canvas, on) {
 
   // ---- player
   const clan = () => CLANS.find(c => c.id === S.clan) || CLANS[3];
-  let me; const makeMe = () => { const p = me?.g.position.clone() || V(3, 0, 13), r = me?.g.rotation.y || 0; if (me) scene.remove(me.g); me = P.person({ g: "m", kid: 0, top: clan().c, low: "#22405e", head: "hair", hc: "#000", skin: "#b57a4e" }); me.g.position.copy(p); me.g.rotation.y = r; scene.add(me.g); me.g.visible = st.mode === "walk" || st.mode === "drive"; }; makeMe();
+  let me; const makeMe = () => { const p = me?.g.position.clone() || V(3, 0, 13), r = me?.g.rotation.y || 0, par = me?.g.parent || scene, seen = me?.g.visible; if (me) par.remove(me.g); me = P.person({ g: "m", kid: 0, top: clan().c, low: "#22405e", head: "hair", hc: "#000", skin: "#b57a4e" }); me.g.position.copy(p); me.g.rotation.y = r; par.add(me.g); me.g.visible = par !== scene ? seen : st.mode === "walk" || st.mode === "drive"; }; makeMe();
   const trac = W.tractor, drv = { v: 0, r: trac.rotation.y };
   function setMode(m) {
     if (m === st.mode) return; const was = st.mode; st.mode = m; fly = null; st.drag = null;
@@ -127,8 +127,10 @@ export function createStage(canvas, on) {
   const ray = new T.Raycaster(), nd = new T.Vector2(), ptr = new Map(); let moved = 0, pinch = 0;
   const hit = e => { nd.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(nd, cam); const r = ray.ray, t = r.origin.y > fy ? (fy + 0.2 - r.origin.y) / r.direction.y : -1; return t > 0 ? r.at(t, V()) : null; };
   const wp = V(); function pickAt(e) { nd.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(nd, cam); let best = null, bd = 1e9; for (const p of W.picks) { p.o.getWorldPosition(wp); wp.y += p.dy; const d = ray.ray.distanceToPoint(wp), z = wp.distanceTo(cam.position); if (d < p.r + z * 0.008 && z < bd && wp.clone().sub(cam.position).dot(ray.ray.direction) > 0) { best = p; bd = z; } } return best; }
-  canvas.addEventListener("pointerdown", e => { if (st.mode === "home") return; canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); st.drag = null; } else { const p = hit(e), i = p ? tileAt(p) : -1; st.drag = st.mode === "orbit" && i >= 0 && !st.cine && e.button === 0 && g.dist < 45 ? { i } : null; if (st.drag) work(i); } });
+  const alt = () => st.alt && st.alt.mode !== "off" && st.mode !== "home"; // the map of India or a tehsil is on screen
+  canvas.addEventListener("pointerdown", e => { if (st.mode === "home") return; canvas.setPointerCapture(e.pointerId); if (alt()) return st.alt.ev.down(e); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); st.drag = null; } else { const p = hit(e), i = p ? tileAt(p) : -1; st.drag = st.mode === "orbit" && i >= 0 && !st.cine && e.button === 0 && g.dist < 45 ? { i } : null; if (st.drag) work(i); } });
   canvas.addEventListener("pointermove", e => {
+    if (alt()) return st.alt.ev.move(e, canvas);
     if (!ptr.has(e.pointerId)) { if (st.mode !== "home" && e.pointerType === "mouse") { const h = pickAt(e), p = hit(e); canvas.style.cursor = h || (p && tileAt(p) >= 0) ? "pointer" : "grab"; } return; }
     const l = ptr.get(e.pointerId), dx = e.clientX - l[0], dy = e.clientY - l[1]; ptr.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy); if (st.cine) return;
     if (st.drag) { const p = hit(e), i = p ? tileAt(p) : -1; if (i >= 0 && i !== st.drag.i) { st.drag.i = i; work(i, true); } return; }
@@ -136,8 +138,8 @@ export function createStage(canvas, on) {
     else if ((e.buttons & 2 || e.shiftKey) && st.mode === "orbit") pan(dx, dy); else { g.yaw -= dx * 0.0052; g.pitch = clamp(g.pitch + dy * 0.004, st.mode === "orbit" ? 0.06 : -0.12, 1.45); if (moved > 6) fly = null; }
   });
   const pan = (dx, dy) => { if (st.mode !== "orbit") return; const k = g.dist * 0.0016; g.x -= (Math.cos(g.yaw) * dx + Math.sin(g.yaw) * dy) * k; g.z -= (-Math.sin(g.yaw) * dx + Math.cos(g.yaw) * dy) * k; const r = Math.hypot(g.x, g.z); if (r > 150) { g.x *= 150 / r; g.z *= 150 / r; } g.y = lerp(g.y, Math.max(1, heightAt(g.x, g.z)) + 1.5, 0.3); fly = null; };
-  const up = e => { if (!ptr.delete(e.pointerId)) return; if (moved < 8 && !st.drag && !st.cine && ptr.size === 0 && e.type === "pointerup") { const h = pickAt(e); if (h) on.pick(h); } st.drag = null; }; canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up); canvas.addEventListener("contextmenu", e => e.preventDefault());
-  canvas.addEventListener("wheel", e => { if (st.mode === "home") return; e.preventDefault(); g.dist = clamp(g.dist * Math.exp(e.deltaY * 0.001), 3, st.mode === "orbit" ? 120 : 22); fly = null; }, { passive: false });
+  const up = e => { if (alt()) return st.alt.ev.up(e); if (!ptr.delete(e.pointerId)) return; if (moved < 8 && !st.drag && !st.cine && ptr.size === 0 && e.type === "pointerup") { const h = pickAt(e); if (h) on.pick(h); } st.drag = null; }; canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up); canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("wheel", e => { if (st.mode === "home") return; e.preventDefault(); if (alt()) return st.alt.ev.wheel(e); g.dist = clamp(g.dist * Math.exp(e.deltaY * 0.001), 3, st.mode === "orbit" ? 120 : 22); fly = null; }, { passive: false });
   addEventListener("keydown", e => { if (/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName) && !/^(w|a|s|d|e)$/i.test(e.key)) return; if (e.target.tagName === "INPUT") return; st.keys[e.key.toLowerCase()] = 1; if (st.mode !== "home" && e.key.startsWith("Arrow")) e.preventDefault(); if (e.key.toLowerCase() === "e" && st.near) on.pick(st.near); }); addEventListener("keyup", e => delete st.keys[e.key.toLowerCase()]); addEventListener("blur", () => (st.keys = {}));
 
   // ---- each frame
@@ -145,6 +147,7 @@ export function createStage(canvas, on) {
   const axes = () => { const k = st.keys; return [(k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0) + st.joy[0], (k.w || k.arrowup ? 1 : 0) - (k.s || k.arrowdown ? 1 : 0) - st.joy[1]]; };
   function frame(dt) {
     st.t += dt; const t = st.t;
+    if (st.alt && st.alt.mode !== "off") { const u = st.mode === "home" ? clamp(st.scroll) * (home.length - 1) : 0; if (st.mode === "home" && !st.alt.intro) on.veil?.(1 - smooth(0.05, 0.2, Math.abs(u - 0.5))); if (u < 0.5) { st.altOn = 1; st.alt.frame(dt, t); on.frame?.(t); return; } if (st.altOn) { st.altOn = 0; st.jump = 1; } }
     if (st.mode === "home") { const n = home.length - 1, f = clamp(st.scroll) * n, i = Math.min(n - 1, f | 0), u = calm ? Math.round(f - i) : smooth(0.12, 0.88, f - i), A = home[i], B = home[i + 1], p = A.p.clone().lerp(B.p, u), l = A.l.clone().lerp(B.l, u); p.y += Math.sin(u * PI_) * Math.min(16, A.p.distanceTo(B.p) * 0.2); if (!calm) { p.x += Math.sin(t * 0.16) * 0.7; p.y += Math.sin(t * 0.23) * 0.25; } p.y = Math.max(p.y, groundAt(p.x, p.z) + 1.2); W.hour = lerp(A.h, B.h, u); shot(p, l, st.jump ? 1 : 1 - Math.exp(-dt * 5)); st.jump = 0; st.focus.lerpVectors(A.l, B.l, u); W.farms.haryana.hello = t + 1;
       const show = f > 1.2 && f < 2.9; if (show && !parade) { parade = buildConvoy("ped", 2); parade.s = 47; } if (!show && parade) { scene.remove(parade.grp); parade = null; } if (parade) { const r = roads.find(q => q.b === "punjab"); parade.s += dt * 3.4; if (parade.s > r.len) parade.s = 34; moveConvoy(parade, r, parade.s, dt * 3.4, t); } }
     else if (parade) { scene.remove(parade.grp); parade = null; }
@@ -170,7 +173,7 @@ export function createStage(canvas, on) {
   const run = v => { cancelAnimationFrame(raf); if (v) { last = performance.now(); raf = requestAnimationFrame(loop); } }; document.addEventListener("visibilitychange", () => run(!document.hidden)); st.snap = 1;
   { const im = new Image(); im.onload = () => (document.fonts?.ready || Promise.resolve()).then(() => W.paintBoard(im)); im.src = "img/takoyama.webp"; }
   const tags = [...FARMS.map(f => ({ id: f.id, kind: "farmer", p: W.farms[f.id].whoPos.clone().add(V(0, 2.75, 0)) })), { kind: "field", p: V(FIELD.x, 5, FIELD.z) }, { kind: "bazaar", p: V(-14, 6.2, 11.4) }, { kind: "learn", p: V(-4, 7.8, 25) }];
-  return { st, W, gl, run, frame, setMode, flyTo, lookFarm, lookVillage, lookField, lookBazaar, lookSchool, caravan, festival, film, dropConvoy, makeMe, burst, work, tier,
+  return { st, W, gl, cam, Q, calm, me: () => me, run, frame, setMode, flyTo, lookFarm, lookVillage, lookField, lookBazaar, lookSchool, caravan, festival, film, dropConvoy, makeMe, burst, work, tier,
     tags(fn) { for (const q of tags) { wp.copy(q.p).project(cam); const d = q.p.distanceTo(cam.position), off = st.st || 0; fn(q, wp.z < 1 && Math.abs(wp.x) < 1.05 && Math.abs(wp.y) < 1.05 ? [(wp.x + 1) / 2 * innerWidth, (1 - wp.y) / 2 * innerHeight, d + off] : null); } },
     /** Screen point of one field plot. */
     camPoint(i) { wp.set(fx(i), fy + 0.2, fz(i)).project(cam); return [(wp.x + 1) / 2 * innerWidth, (1 - wp.y) / 2 * innerHeight]; },

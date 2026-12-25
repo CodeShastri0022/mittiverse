@@ -12,14 +12,28 @@ Run it: `python3 -m http.server` in this folder, then open `http://localhost:800
 | `js/main.js` | Website, game controls and panels |
 | `js/farms.js`, `js/text.js` | Farmers, needs, crops, quiz and all text in Hinglish, Hindi and English |
 | `js/catalogue.js` | Generated from Takoyama's own `data.js` by `tools/build-catalogue.mjs`. Never edit by hand |
+| `js/bharat.js` | Bharat Yatra: the Earth, the 3D relief map of India, and playing inside a tehsil |
+| `js/ilaka.js` | Builds one tehsil's landscape from its terrain patch and region |
+| `js/yatra.js`, `js/desh.js` | Tickets, tasks, passport and panels; what grows in each state |
+| `bharat/` | Baked map data: relief, borders, and 3,210 tehsils and blocks with a small terrain patch each. Made by `tools/build-bharat.py` from files downloaded beforehand (its `D` path) |
 | `js/state.js` | Progress saved in the visitor's browser |
 | `sw.js`, `manifest.webmanifest` | Installable app and offline use, active once the site is on its own https address |
 
 Live address: https://takoyamaplantscience.online (GitHub Pages, from `main`; domain set in `CNAME`). When any file changes, raise the version in `sw.js` so installed apps update.
 
 ## Status
-- Working: the 3D world, field, tractor, walking, caravan, titles, learning games, seed catalogue with links to Takoyama, WhatsApp enquiry, child mode, light mode without 3D.
+- Working: Bharat Yatra (one shared tehsil a day, one free ticket a day, four tasks, passport for 36 states and UTs, postcard, flat map without 3D), the 3D world, field, tractor, walking, caravan, titles, learning games, seed catalogue with links to Takoyama, WhatsApp enquiry, child mode, light mode without 3D.
 - Sample: the six farmers are fictional. Hearts and credits are game points on one device.
+- Planned, not for sale: Yatra Pass. No price is set and no payment exists.
 - Not built: login, verified farmers, real contributions, live multiplayer, embedded Google Maps, native store apps.
 
-`vendor/` holds three.js (MIT licence).
+## Data and licences
+| Data | Source | Terms |
+|---|---|---|
+| Heights | AWS Terrain Tiles | SRTM and GMTED2010 courtesy of the U.S. Geological Survey; ETOPO1, NOAA |
+| State and district outlines | OpenStreetMap contributors | ODbL |
+| Tehsil and block names and positions | GeoNames postal data | CC BY 4.0. Positions are approximate |
+| 3D models | Made in code for this project | Original |
+| three.js in `vendor/` | three.js authors | MIT |
+
+The relief follows real height data, exaggerated for play. Villages, fields and people are imagined. This is not an official map.
