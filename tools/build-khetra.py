@@ -23,7 +23,7 @@ for n in SHARED:
 RULES = [("../../js/", "../lib/"), ("../img/", "img/"), ("../icons/", "icons/"), ("../sw.js", "sw.js"), ('"scope":"../"', '"scope":"./"'),
          ('href="../', f'href="{HOME}'), ("takoyamaplantscience.online/khetra/cover.jpg", f"{SITE}/cover.jpg"), ('hostname === "takoyamaplantscience.online"', f'hostname === "{SITE}"')]
 for f in [OUT / "index.html", OUT / "manifest.webmanifest", *(OUT / "js").glob("*.js")]:
-    s = f.read_text()
+    s = re.sub(r'<script id="move">.*?</script>\n', "", f.read_text(), flags=re.S)
     for a, b in RULES:
         s = s.replace(a, b)
     left = [m for m in re.findall(r'\.\./[^"`\s]*', s) if not m.startswith("../lib/")]
