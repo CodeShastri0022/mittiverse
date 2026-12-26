@@ -17,7 +17,7 @@ Run it: `python3 -m http.server` in this folder, then open `http://localhost:800
 | `js/yatra.js`, `js/desh.js` | Tickets, tasks, passport and panels; what grows in each state |
 | `bharat/` | Baked map data: relief, borders, and 3,210 tehsils and blocks with a small terrain patch each. Made by `tools/build-bharat.py` from files downloaded beforehand (its `D` path) |
 | `js/state.js` | Progress saved in the visitor's browser |
-| `sw.js`, `manifest.webmanifest` | Installable app and offline use, active once the site is on its own https address |
+| `sw.js`, `manifest.webmanifest` | Installable app and offline use |
 
 Live address: https://takoyamaplantscience.online (GitHub Pages, from `main`; domain set in `CNAME`). When any file changes, raise the version in `sw.js` so installed apps update.
 

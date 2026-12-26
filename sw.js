@@ -1,5 +1,5 @@
 // Offline support for the installed app. Pages come from the network first, everything else from the cache first.
-const V = "mittiverse-2", CORE = ["./", "css/style.css", "manifest.webmanifest", "img/poster.jpg", "img/takoyama.webp", "vendor/three.module.min.js", "vendor/three.core.min.js", "vendor/RoundedBoxGeometry.js", ...["main", "stage", "world", "props", "util", "farms", "state", "audio", "catalogue", "text", "yatra", "desh", "bharat", "ilaka"].map(n => `js/${n}.js`)];
+const V = "mittiverse-3", CORE = ["./", "css/style.css", "manifest.webmanifest", "img/poster.jpg", "img/takoyama.webp", "vendor/three.module.min.js", "vendor/three.core.min.js", "vendor/RoundedBoxGeometry.js", ...["main", "stage", "world", "props", "util", "farms", "state", "audio", "catalogue", "text", "yatra", "desh", "bharat", "ilaka"].map(n => `js/${n}.js`)];
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("mittiverse-") && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
