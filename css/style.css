@@ -129,3 +129,4 @@ input[type=search]{width:100%;font:16px Mukta;padding:12px 14px;border:2px solid
 @media(min-width:821px) and (max-width:1160px){.nav button{min-width:70px}.pan .modes{display:none}.pan .nav{left:calc((100vw - 470px)/2)}.pan .nav button{min-width:0;padding-inline:8px;font-size:14px}}
 @media(max-height:620px) and (min-width:821px){.dial .sea{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.khetra .new{background:var(--haldi);color:var(--ink)}

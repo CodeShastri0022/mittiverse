@@ -21,6 +21,14 @@ Run it: `python3 -m http.server` in this folder, then open `http://localhost:800
 
 Live address: https://takoyamaplantscience.online (GitHub Pages, from `main`; domain set in `CNAME`). When any file changes, raise the version in `sw.js` so installed apps update.
 
+## KHETRA
+
+`khetra/` is the farm-building game (V4 of the brief): own home, garage, crops, mandi orders and Mitti Coins. It reuses `js/` and `vendor/` from the main site. The game's name is set once, in `BRAND` in `khetra/js/data.js`.
+
+- Working: 10 crops with real-time growth, 8 homes, 9 outfits, 11 tractor parts, 33 things to place, 4 land sizes, mandi orders, driving, daily tasks, quiz, medals, farm link for friends, links to the matching Takoyama varieties.
+- Demo: Mitti Tokens. The packs show proposed prices and cannot be bought. The league is one player and 99 computer farms, labelled "Computer".
+- Not built: accounts, a server-side economy, payments, live play with friends, a league of real players. Progress lives in the browser and can be edited by its owner, so it must not carry real value.
+
 ## Status
 - Working: Bharat Yatra (one shared tehsil a day, one free ticket a day, four tasks, passport for 36 states and UTs, postcard, flat map without 3D), the 3D world, field, tractor, walking, caravan, titles, learning games, seed catalogue with links to Takoyama, WhatsApp enquiry, child mode, light mode without 3D.
 - Sample: the six farmers are fictional. Hearts and credits are game points on one device.
